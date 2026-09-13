@@ -1,0 +1,30 @@
+# Secrets — never commit
+.env
+
+# SSH keys — never commit (private key especially)
+id_rsa
+id_rsa.pub
+*.pem
+*.ppk
+
+# Generated inventory / plan outputs — NEVER commit.
+#
+# These are the tools' --out values, and the rule below is a glob rather than a
+# list because a list was defeated once: the committed files were phasebook.*,
+# produced by running with `--out phasebook`, and three exact-match rules named
+# only the defaults (envelope, resize_plan). One flag stepped around all three
+# and 44.1 MB of generated output entered the index. Widen the glob, do not add
+# a fourth basename.
+#
+#   wp_media.py scan --out X       -> X.csv, X.json
+#   wp_media.py plan --out X       -> X.csv
+#   generate_gallery.py --out X    -> X (default gallery.html)
+#   optimize_uploads.sh            -> optimize_log.tsv
+*.csv
+*.json
+*.html
+optimize_log.tsv
+
+# Python
+__pycache__/
+*.pyc

@@ -1,0 +1,18 @@
+# Principles — MANAGER.LikeDotAudio-Cleanup
+
+This repository is operator tooling for one job: keeping the WordPress media library of a site on a jailed cPanel host healthy (SSH shell disabled, SFTP allowed). The scripts run by hand on a workstation, against a live website, outside the bench. They have no GUI and do not use the bus. Ecosystem rules are cited, not copied: [Soft Apps](../../../../../../../Documentation/%F0%9F%8F%9BPhilosophy/Soft%20Apps/readme.Soft%20Apps.md).
+
+← [Wiki home](../README.md)
+
+| Principle | Kept by | Where it breaks |
+|---|---|---|
+| **No credential in source.** Host, user, key and passphrase come only from a gitignored `.env` beside the scripts; real environment variables and CLI flags override it. A committed passphrase once forced a key rotation, and the script headers say so. | `load_environment()` in every script (`wp_media.py` line 58, `check_mail.py` line 37); `.gitignore` (`.env`, `id_rsa*`, `*.pem`); `Keys/.env.example` | — |
+| **No default site.** The tools that write to a site refuse to run until `APK_SITE_URL` and `APK_WEBROOT` are set, because this folder has served more than one WordPress install. | `require_site()` in `wp_regen_thumbs.py` (line 178, called at 221), `wp_validate_thumbs.py` (line 188), `generate_gallery.py` (line 130); `upload` requires `--dest` (`wp_media.py` line 26) | — |
+| **Preview before acting.** Each step that changes something has a dry form, and the dry form is the default: `plan` is offline; `resize --dry-run`; `upload` only previews until `--commit`; `regen --limit N` runs a test batch; `optimize_uploads.sh --dry-run` writes nothing. | `task_upload()` (`wp_media.py` lines 725–791: "DRY RUN — no changes" … "Re-run with --commit"); `optimize_uploads.sh` lines 18, 91–93, 128 | — |
+| **Use WordPress's own code to change WordPress.** Thumbnails and metadata are rebuilt by `wp_generate_attachment_metadata()` running inside the site, never re-implemented outside it. | the PHP endpoint in `wp_regen_thumbs.py` (line 83) | — |
+| **Leave nothing behind on the server.** Each temporary PHP endpoint has a random name and a random token, is checked with `hash_equals`, and is deleted in a `finally` whether the run succeeds or not. | `wp_regen_thumbs.py` (`finally`, line 294); `wp_validate_thumbs.py` (token check line 41, `finally` line 304); `generate_gallery.py` (token check line 34, `finally` line 253) | — |
+| **Work inside the host's limits.** A jailed host kills long PHP requests, so the endpoint works in time-boxed batches (`--batch-seconds`, default 20 s) and the client resumes from the returned offset and retries. | `$budget` (`wp_regen_thumbs.py` line 71); `http_json_retry()` (line 166); `wp_validate_thumbs.py` line 260 | — |
+| **Keep going on an error.** A failed or size-mismatched upload is recorded and the run continues, with problems summed at the end. An image that does not shrink keeps its original, and one that resists the 1 MB cap is marked `OVER_CAP` instead of stopping the run. | `task_upload()` (`wp_media.py`); `optimize_uploads.sh` lines 103, 118, 123 | — |
+| **Back up before rewriting in place.** `optimize_uploads.sh` copies each original into a backup tree once, before touching it. | `optimize_uploads.sh` lines 96–97 | — |
+| **Generated output is never committed.** The ignore rule is a glob, because a list of default names was once bypassed by a different `--out` and 44.1 MB of output entered the index. | `.gitignore` | — |
+| **Say only what is true about the launcher.** | `display.json` | The card carries no entry point because there is nothing to open in a browser. It describes itself as a generic "System & Repository Management component", which undersells what it does. |

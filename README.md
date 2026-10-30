@@ -8,7 +8,7 @@
 * **Family**: Soft App — operator tooling (Python CLI scripts + one bash script; no GUI, no bus)
 * **Category**: `MANAGEMENT_AND_UTILITIES` — website / repository management
 * **Pipeline Stage**: maintenance — runs by hand against a website, outside the bench
-* **Web Portal Entry**: none. The `display.json` card (`"entry": "main.py"`) is an old template; there is no `main.py`.
+* **Web Portal Entry**: none. The `display.json` card lists the tool but has no entry point, because there is nothing to open in a browser.
 
 ---
 
@@ -49,4 +49,4 @@ The principles the code follows, and where it shows them:
 - **Leave nothing behind on the server.** Each temporary PHP endpoint is token-protected and removed in a `finally`. — `wp_regen_thumbs.py`, `wp_validate_thumbs.py`, `generate_gallery.py`
 - **Keep going on an error.** `upload` records a failed or size-mismatched file and continues, summing problems at the end; `optimize_uploads.sh` keeps the original whenever the result is not smaller and marks `OVER_CAP` rather than stopping. — `wp_media.py` (`task_upload`), `optimize_uploads.sh`
 - **Generated output is never committed** — a glob, not a list of names. — `.gitignore`
-- **Where it does not hold:** `optimize_uploads.sh` hard-codes its tree (`ROOT` / `BACKUP` under `/home/anthony/Downloads/2026-07-01_…/wp-content/`) and its input list (`/tmp/claude-1000/over1mb.txt`, which nothing in the repository creates), instead of reading `.env` or flags like the other tools; and even with `--dry-run` it creates the backup folder and rewrites the log header.
+- **Where it does not hold:** the launcher card still calls this a generic "System & Repository Management component" (`display.json`). Full principles, with line pointers: [`Documentation/🏛Philosophy/PRINCIPLES.md`](Documentation/%F0%9F%8F%9BPhilosophy/PRINCIPLES.md); how it works inside: [`Documentation/🧩Manual and Artifacts/ARCHITECTURE.md`](Documentation/%F0%9F%A7%A9Manual%20and%20Artifacts/ARCHITECTURE.md).

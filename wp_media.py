@@ -13,16 +13,21 @@ Structure:
   1. Config     — load .env
   2. Connection — a reusable SSH connection manager (context manager)
   3. Tasks      — subcommands that use (or don't use) the connection:
-                    scan  : SSH in, inventory wp-content/uploads -> envelope.csv/.json
-                    plan  : read envelope.json, dry-run resize plan -> resize_plan.csv
+                    scan   : SSH in, inventory wp-content/uploads -> envelope.csv/.json
+                    plan   : read envelope.json, dry-run resize plan -> resize_plan.csv
+                    resize : local copies resized into a staging dir (--dry-run previews)
+                    upload : SFTP the staging dir over the server's uploads
+                             (dry-run preview unless --commit)
 
 Usage:
-  python3 wp_media.py scan  [--dimensions 200] [--out envelope]
-  python3 wp_media.py plan  [--max-dim 2560] [--envelope envelope.json]
+  python3 wp_media.py scan   [--dimensions 200] [--out envelope]
+  python3 wp_media.py plan   [--max-dim 2560] [--envelope envelope.json]
+  python3 wp_media.py resize --src LOCAL --dst STAGING [--max-size-mb 0.7] [--dry-run]
+  python3 wp_media.py upload --src STAGING --dest SERVER_UPLOADS [--limit N] [--commit]
 
 SSH/config comes from .env (APK_SSH_HOST, APK_SSH_USER, APK_SSH_KEY, ...).
-CLI flags override .env. The 'scan' task connects; 'plan' is fully offline.
-Nothing here ever modifies the server.
+CLI flags override .env. 'scan' and 'upload' connect; 'plan' and 'resize' are
+offline. Only `upload --commit` modifies the server: it REPLACES server files.
 
 Requires: paramiko  (pip install paramiko)
 """

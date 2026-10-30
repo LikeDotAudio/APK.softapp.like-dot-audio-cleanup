@@ -7,17 +7,40 @@
 #   - THUMBNAILS (-WxH / -scaled) keep their exact pixel dimensions; only recompressed
 #   - every file is backed up before it is touched; result kept only if smaller
 set -uo pipefail
+#
+# Usage:  optimize_uploads.sh [--dry-run] UPLOADS_DIR [BACKUP_DIR]
+#   UPLOADS_DIR  a wp-content/uploads tree (or $UPLOADS); nothing is assumed about
+#                where it lives -- this used to be one machine's Downloads folder
+#   BACKUP_DIR   where originals are copied before they are touched
+#                (default: <UPLOADS_DIR>_ORIGINAL_backup, or $BACKUP)
+#   $LIST        optional file of paths to process; by default every image over
+#                the cap under UPLOADS_DIR is found here
+# --dry-run lists what WOULD change and writes nothing: no backup dir, no log.
 
-ROOT='/home/anthony/Downloads/2026-07-01_00-00-04_J3F2JUIN01_FILE-WPPLUGIN/wp-content/uploads'
-BACKUP='/home/anthony/Downloads/2026-07-01_00-00-04_J3F2JUIN01_FILE-WPPLUGIN/wp-content/uploads_ORIGINAL_backup'
-LIST='/tmp/claude-1000/over1mb.txt'        # all images >1MB (originals + thumbnails)
+DRYRUN=''
+[ "${1:-}" = "--dry-run" ] && { DRYRUN=--dry-run; shift; }
+ROOT="${1:-${UPLOADS:-}}"
+if [ -z "$ROOT" ] || [ ! -d "$ROOT" ]; then
+  echo "usage: $0 [--dry-run] UPLOADS_DIR [BACKUP_DIR]   (no uploads directory: '${ROOT}')" >&2
+  exit 2
+fi
+ROOT="$(cd "$ROOT" && pwd)"
+BACKUP="${2:-${BACKUP:-${ROOT}_ORIGINAL_backup}}"
 LOG="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/optimize_log.tsv"
 CAP=1048576                                 # 1 MB hard cap (bytes)
 MAXDIM=2560                                 # max long edge for ORIGINALS
-DRYRUN="${1:-}"
 
-mkdir -p "$BACKUP"
-printf 'path\tkind\tbefore\tafter\tsaved_pct\tstatus\n' > "$LOG"
+if [ -n "${LIST:-}" ]; then
+  [ -f "$LIST" ] || { echo "$0: LIST=$LIST does not exist" >&2; exit 2; }
+  list_source() { cat "$LIST"; }
+else
+  list_source() { find "$ROOT" -type f -size +"${CAP}c" | sort; }
+fi
+
+if [ -z "$DRYRUN" ]; then
+  mkdir -p "$BACKUP"
+  printf 'path\tkind\tbefore\tafter\tsaved_pct\tstatus\n' > "$LOG"
+fi
 tot_b=0; tot_a=0; n=0; warn=0; skipped=0
 
 is_thumb() { [[ "$1" =~ -[0-9]+x[0-9]+\.[^.]+$ || "$1" =~ -scaled\.[^.]+$ ]]; }
@@ -61,7 +84,7 @@ while IFS= read -r src; do
 
   case "$ext" in
     jpg|jpeg|png) ;;
-    *) printf '%s\t%s\t%s\t%s\t0\tSKIPPED_manual\n' "$rel" "$ext" "$(sz "$src")" "$(sz "$src")" >> "$LOG"; skipped=$((skipped+1)); continue ;;
+    *) [ -z "$DRYRUN" ] && printf '%s\t%s\t%s\t%s\t0\tSKIPPED_manual\n' "$rel" "$ext" "$(sz "$src")" "$(sz "$src")" >> "$LOG"; skipped=$((skipped+1)); continue ;;
   esac
 
   before=$(sz "$src")
@@ -87,7 +110,9 @@ while IFS= read -r src; do
     # enforce cap (rare miss): drop quality further, then downscale if allowed
     q=80
     while [ -f "$tmp" ] && [ "$(sz "$tmp")" -gt "$CAP" ] && [ "$q" -ge 30 ]; do
-      convert "$src[0]" ${orig:+-resize "${MAXDIM}x${MAXDIM}>"} -strip -interlace Plane -quality "$q" "$tmp" 2>/dev/null
+      # thumbnails keep their pixels: only an ORIGINAL may be resized
+      resize=(); [ "$orig" = 1 ] && resize=(-resize "${MAXDIM}x${MAXDIM}>")
+      convert "$src[0]" "${resize[@]}" -strip -interlace Plane -quality "$q" "$tmp" 2>/dev/null
       q=$((q-10))
     done
     [ "$(sz "$tmp")" -gt "$CAP" ] && status=OVER_CAP
@@ -98,7 +123,7 @@ while IFS= read -r src; do
   [ "$status" = OVER_CAP ] && warn=$((warn+1))
   printf '%s\t%s\t%d\t%d\t%d\t%s\n' "$rel" "$kind" "$before" "$after" "$((100-100*after/before))" "$status" >> "$LOG"
   tot_b=$((tot_b+before)); tot_a=$((tot_a+after)); n=$((n+1))
-done < "$LIST"
+done < <(list_source)
 
 [ "$DRYRUN" = "--dry-run" ] && exit 0
 awk -v b="$tot_b" -v a="$tot_a" -v n="$n" -v w="$warn" -v s="$skipped" 'BEGIN{

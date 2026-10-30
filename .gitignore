@@ -23,6 +23,8 @@ id_rsa.pub
 *.csv
 *.json
 *.html
+# ...except the repo's own manifest, which the OS project walker reads.
+!display.json
 optimize_log.tsv
 
 # Python

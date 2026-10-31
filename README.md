@@ -50,3 +50,7 @@ The principles the code follows, and where it shows them:
 - **Keep going on an error.** `upload` records a failed or size-mismatched file and continues, summing problems at the end; `optimize_uploads.sh` keeps the original whenever the result is not smaller and marks `OVER_CAP` rather than stopping. — `wp_media.py` (`task_upload`), `optimize_uploads.sh`
 - **Generated output is never committed** — a glob, not a list of names. — `.gitignore`
 - **Where it does not hold:** the launcher card still calls this a generic "System & Repository Management component" (`display.json`). Full principles, with line pointers: [`Documentation/🏛Philosophy/PRINCIPLES.md`](Documentation/%F0%9F%8F%9BPhilosophy/PRINCIPLES.md); how it works inside: [`Documentation/🧩Manual and Artifacts/ARCHITECTURE.md`](Documentation/%F0%9F%A7%A9Manual%20and%20Artifacts/ARCHITECTURE.md).
+
+<!-- wiki:smoke -->
+**Smoke test** — ✅ PASS 1/1 since 2026-10-30 22:18 EDT — [results](Documentation/%F0%9F%A7%A9Manual%20and%20Artifacts/SMOKE.md)
+<!-- /wiki:smoke -->

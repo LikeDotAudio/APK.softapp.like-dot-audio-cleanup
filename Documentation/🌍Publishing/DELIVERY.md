@@ -7,3 +7,8 @@ How it is built, shipped and where it lands. ← [Wiki home](../README.md)
 - **No image.** No Dockerfile reads this folder. Since PLAN-3422.01 the web image does not serve its `.py` files either: `.dockerignore` drops Softapps Python, and web-static answers 404 for `.py`/`.sh`. The launcher lists the card (`display.json`) but has nothing to open.
 - **Where it runs:** on an operator's workstation, with a `.env` that names exactly one site. Each run reaches that site over SSH/SFTP and HTTPS and leaves no file behind on the server.
 - **Secrets:** `.env` and SSH keys are gitignored. Nothing secret travels with the repository.
+- **Tested:** no unit tests. `.apk.scripts/smoke.py` checks that HEAD is on origin — PASS 1/1 on 2026-10-31 ([SMOKE](../%F0%9F%A7%A9Manual%20and%20Artifacts/SMOKE.md)).
+
+## Delivered from the 2026-10-30 audit
+
+- **CC-06 wiki (LOOSE-sdk-manager-likedotaudio-cleanup)** — the lane indexes list PRINCIPLES, ARCHITECTURE and this page, and the smoke result is recorded in the manual lane and on the README (2e975e6).

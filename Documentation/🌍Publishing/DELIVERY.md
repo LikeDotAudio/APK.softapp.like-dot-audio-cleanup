@@ -12,3 +12,6 @@ How it is built, shipped and where it lands. ← [Wiki home](../README.md)
 ## Delivered from the 2026-10-30 audit
 
 - **CC-06 wiki (LOOSE-sdk-manager-likedotaudio-cleanup)** — the lane indexes list PRINCIPLES, ARCHITECTURE and this page, and the smoke result is recorded in the manual lane and on the README (2e975e6).
+
+## Releases
+- **Released `2.0.0`, tag `v2.0.0`** (2026-11-01, ROAD-3452, the owner's V2) — no SDK pin; every manifest says 2.0.0; GitHub release `v2.0.0`.

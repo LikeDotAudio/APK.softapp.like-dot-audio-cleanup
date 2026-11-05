@@ -20,7 +20,8 @@ Usage:
   python3 check_sftp.py                    # uses .env
   python3 check_sftp.py --host … --user …  # flags override .env
 
-Requires: paramiko
+Requires: paramiko. A failed connect (DNS, refused/timeout, login, key) prints
+a plain problem with what to check and exits 2-6 — see ssh_problems.py.
 """
 
 import argparse
@@ -31,6 +32,8 @@ try:
     import paramiko
 except ImportError:
     sys.exit("Missing dependency: paramiko\n  pip install paramiko")
+
+from ssh_problems import explained, open_socket  # noqa: E402  (a failed connect is a plain problem, not a traceback)
 
 
 def load_environment(path=".env"):
@@ -50,10 +53,16 @@ def connect(args):
     key = os.path.expanduser(args.key or "~/.ssh/id_rsa")
     if not os.path.exists(key):
         sys.exit(f"Private key not found: {key}  (set APK_SSH_KEY in .env)")
-    pkey = paramiko.RSAKey.from_private_key_file(
-        key, password=os.environ.get("APK_SSH_PASSPHRASE") or None)
-    transport = paramiko.Transport((args.host, args.port))
-    transport.connect(username=args.user, pkey=pkey)
+    with explained(args, key, stage="key"):
+        pkey = paramiko.RSAKey.from_private_key_file(
+            key, password=os.environ.get("APK_SSH_PASSPHRASE") or None)
+    with explained(args, key):
+        transport = paramiko.Transport(open_socket(args.host, args.port))
+        try:
+            transport.connect(username=args.user, pkey=pkey)
+        except BaseException:
+            transport.close()
+            raise
     return transport
 
 

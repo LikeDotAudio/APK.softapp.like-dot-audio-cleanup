@@ -21,7 +21,8 @@ Usage:
   python3 check_mail.py                    # uses .env
   python3 check_mail.py --host … --user …  # flags override .env
 
-Requires: paramiko
+Requires: paramiko. A failed connect (DNS, refused/timeout, login, key) prints
+a plain problem with what to check and exits 2-6 — see ssh_problems.py.
 """
 
 import argparse
@@ -32,6 +33,8 @@ try:
     import paramiko
 except ImportError:
     sys.exit("Missing dependency: paramiko\n  pip install paramiko")
+
+from ssh_problems import explained  # noqa: E402  (a failed connect is a plain problem, not a traceback)
 
 
 def load_environment(path=".env"):
@@ -51,12 +54,14 @@ def connect(args):
     key = os.path.expanduser(args.key or "~/.ssh/id_rsa")
     if not os.path.exists(key):
         sys.exit(f"Private key not found: {key}  (set APK_SSH_KEY in .env)")
-    pkey = paramiko.RSAKey.from_private_key_file(
-        key, password=os.environ.get("APK_SSH_PASSPHRASE") or None)
+    with explained(args, key, stage="key"):
+        pkey = paramiko.RSAKey.from_private_key_file(
+            key, password=os.environ.get("APK_SSH_PASSPHRASE") or None)
     client = paramiko.SSHClient()
     client.set_missing_host_key_policy(paramiko.AutoAddPolicy())
-    client.connect(hostname=args.host, port=args.port, username=args.user,
-                   pkey=pkey, timeout=30, allow_agent=False, look_for_keys=False)
+    with explained(args, key):
+        client.connect(hostname=args.host, port=args.port, username=args.user,
+                       pkey=pkey, timeout=30, allow_agent=False, look_for_keys=False)
     return client
 
 

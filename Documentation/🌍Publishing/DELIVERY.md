@@ -9,6 +9,12 @@ How it is built, shipped and where it lands. ← [Wiki home](../README.md)
 - **Secrets:** `.env` and SSH keys are gitignored. Nothing secret travels with the repository.
 - **Tested:** no unit tests. `.apk.scripts/smoke.py` checks that HEAD is on origin — PASS 1/1 on 2026-10-31 ([SMOKE](../%F0%9F%A7%A9Manual%20and%20Artifacts/SMOKE.md)).
 
+## Delivered 2026-11-05
+
+From this repository's own commits (the commit message is the record):
+
+- feat: ssh_problems — SFTP/mail connection failures said plainly, with exit codes, never a secret (`53d8c63`)
+
 ## Delivered from the 2026-10-30 audit
 
 - **CC-06 wiki (LOOSE-sdk-manager-likedotaudio-cleanup)** — the lane indexes list PRINCIPLES, ARCHITECTURE and this page, and the smoke result is recorded in the manual lane and on the README (2e975e6).

@@ -8,5 +8,6 @@ How to use it and how it is built.
 | Page | What |
 |---|---|
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Architecture — MANAGER.LikeDotAudio-Cleanup |
+| [INTERFACES.md](INTERFACES.md) | APK.softapp.like-dot-audio-cleanup — interfaces and deployment |
 | [SMOKE.md](SMOKE.md) | Smoke test — MANAGER.LikeDotAudio-Cleanup |
 <!-- /wiki:index -->

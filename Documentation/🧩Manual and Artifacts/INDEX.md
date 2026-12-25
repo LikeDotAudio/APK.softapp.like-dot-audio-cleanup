@@ -9,5 +9,6 @@ How to use it and how it is built.
 |---|---|
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Architecture — MANAGER.LikeDotAudio-Cleanup |
 | [INTERFACES.md](INTERFACES.md) | APK.softapp.like-dot-audio-cleanup — interfaces and deployment |
+| [MANUAL.md](MANUAL.md) | Manual: WordPress media cleanup |
 | [SMOKE.md](SMOKE.md) | Smoke test — MANAGER.LikeDotAudio-Cleanup |
 <!-- /wiki:index -->

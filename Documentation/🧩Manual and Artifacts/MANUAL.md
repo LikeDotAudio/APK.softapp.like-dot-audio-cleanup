@@ -4,7 +4,7 @@ This manual uses Simplified Technical English.
 
 ## Purpose
 
-These scripts keep the media library of a WordPress site small and complete. The host can have SSH shell access disabled. SFTP must be allowed. Run the scripts by hand on your computer.
+These scripts keep the media library of a WordPress site small and complete. The host can have SSH shell access disabled. The host must allow SFTP. Run the scripts by hand on your computer.
 
 ## Before you start
 
@@ -34,7 +34,7 @@ CAUTION: The next step replaces files on the live site. Test a small batch first
 
 7. Add `--commit` to upload.
 
-CAUTION: `regen --limit 20` can rebuild up to 500 images, because the limit is checked between requests. Use it on a site that you can restore.
+CAUTION: `regen --limit 20` can rebuild up to 500 images, because the script checks the limit only between requests. Use it on a site that you can restore.
 
 8. Run `python3 wp_regen_thumbs.py regen --all` to rebuild the thumbnails.
 9. Run `python3 wp_validate_thumbs.py` to find missing files.
@@ -50,7 +50,7 @@ CAUTION: `regen --limit 20` can rebuild up to 500 images, because the limit is c
 
 ## Screen
 
-The tools use the terminal. The picture shows the output of `--help`. Library warnings are removed from the picture.
+The tools use the terminal. The picture shows the output of `--help`. The picture does not show the library warnings.
 
 ![Help output](../%F0%9F%93%B8Shots/wp-media-help.png)
 
@@ -70,5 +70,5 @@ The tools use the terminal. The picture shows the output of `--help`. Library wa
 - There are no tests.
 - `generate_gallery.py` gives no warning if it cannot delete its PHP file. Check the web root after a run.
 - The gallery does not escape image titles. Open only galleries of your own site.
-- The host key of a new server is accepted without a question.
+- The scripts accept the host key of a new server without a question.
 - `check_mail.py` and `check_sftp.py` accept only RSA keys.
